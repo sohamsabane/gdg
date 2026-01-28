@@ -2,717 +2,406 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SecureAuth | Login & Register</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-    :root {
-        --primary: #667eea;
-        --primary-dark: #5a67d8;
-        --secondary: #764ba2;
-        --light: #f8f9fa;
-        --dark: #343a40;
-        --success: #10b981;
-        --error: #ef4444;
-        --gray: #6c757d;
-        --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        --transition: all 0.3s ease;
-    }
+<title>Login & Register (Firebase)</title>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<style>
     * {
-        margin: 0;
-        padding: 0;
         box-sizing: border-box;
-        font-family: 'Segoe UI', 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 
     body {
-        min-height: 100vh;
-        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea, #764ba2);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
     }
 
     .container {
-        width: 100%;
-        max-width: 900px;
-        background-color: white;
-        border-radius: 20px;
+        width: 800px;
+        max-width: 100%;
+        background: #fff;
+        border-radius: 15px;
         overflow: hidden;
-        box-shadow: var(--shadow);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
         display: flex;
-        min-height: 550px;
-        position: relative;
     }
 
-    .form-container {
-        flex: 1;
-        padding: 50px 40px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        position: relative;
-        z-index: 2;
-        background-color: white;
+    .form-box {
+        width: 50%;
+        padding: 40px;
     }
 
-    .form-container.login {
-        transform: translateX(0);
-    }
-
-    .form-container.register {
-        transform: translateX(100%);
-    }
-
-    .form-header {
-        margin-bottom: 30px;
+    .form-box h2 {
         text-align: center;
-    }
-
-    .form-header h2 {
-        font-size: 28px;
-        color: var(--dark);
-        margin-bottom: 8px;
-    }
-
-    .form-header p {
-        color: var(--gray);
-        font-size: 15px;
-    }
-
-    .form-group {
         margin-bottom: 20px;
-        position: relative;
     }
 
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        color: var(--dark);
-        font-weight: 500;
-        font-size: 14px;
-    }
-
-    .input-with-icon {
-        position: relative;
-    }
-
-    .input-with-icon i {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--gray);
-        font-size: 18px;
-    }
-
-    .form-control {
+    .form-box input {
         width: 100%;
-        padding: 14px 14px 14px 45px;
-        border: 2px solid #e9ecef;
-        border-radius: 10px;
-        font-size: 16px;
-        transition: var(--transition);
-        background-color: #f8f9fa;
-    }
-
-    .form-control:focus {
-        outline: none;
-        border-color: var(--primary);
-        background-color: white;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-
-    .password-toggle {
-        position: absolute;
-        right: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        color: var(--gray);
-        cursor: pointer;
-        font-size: 18px;
-    }
-
-    .form-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 10px;
-        margin-bottom: 25px;
-    }
-
-    .remember-me {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        color: var(--gray);
-    }
-
-    .remember-me input {
-        width: 16px;
-        height: 16px;
-        accent-color: var(--primary);
-    }
-
-    .forgot-password {
-        color: var(--primary);
-        text-decoration: none;
-        font-size: 14px;
-        transition: var(--transition);
-    }
-
-    .forgot-password:hover {
-        color: var(--primary-dark);
-        text-decoration: underline;
-    }
-
-    .btn {
-        display: block;
-        width: 100%;
-        padding: 15px;
-        border: none;
-        border-radius: 10px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: var(--transition);
-        text-align: center;
-    }
-
-    .btn-primary {
-        background: linear-gradient(to right, var(--primary), var(--secondary));
-        color: white;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-    }
-
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-    }
-
-    .btn-google {
-        background-color: white;
-        color: var(--dark);
-        border: 2px solid #e9ecef;
-        margin-top: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-
-    .btn-google:hover {
-        background-color: #f8f9fa;
-        border-color: #dee2e6;
-    }
-
-    .divider {
-        display: flex;
-        align-items: center;
-        margin: 25px 0;
-        color: var(--gray);
-        font-size: 14px;
-    }
-
-    .divider::before, .divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background-color: #e9ecef;
-    }
-
-    .divider span {
-        padding: 0 15px;
-    }
-
-    .toggle-container {
-        flex: 1;
-        background: linear-gradient(135deg, var(--primary), var(--secondary));
-        color: white;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 50px 40px;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .toggle-container::before {
-        content: "";
-        position: absolute;
-        width: 300px;
-        height: 300px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
-        top: -100px;
-        right: -100px;
-    }
-
-    .toggle-container::after {
-        content: "";
-        position: absolute;
-        width: 200px;
-        height: 200px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.05);
-        bottom: -80px;
-        left: -80px;
-    }
-
-    .toggle-content {
-        position: relative;
-        z-index: 2;
-        max-width: 320px;
-    }
-
-    .toggle-content h2 {
-        font-size: 32px;
-        margin-bottom: 15px;
-    }
-
-    .toggle-content p {
-        margin-bottom: 25px;
-        line-height: 1.6;
-        opacity: 0.9;
-    }
-
-    .toggle-btn {
-        background-color: transparent;
-        border: 2px solid white;
-        color: white;
-        padding: 12px 30px;
-        border-radius: 50px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: var(--transition);
-    }
-
-    .toggle-btn:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-        transform: translateY(-3px);
-    }
-
-    .message {
         padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
         border-radius: 8px;
-        margin-bottom: 20px;
-        display: none;
-        font-size: 14px;
+    }
+
+    .form-box button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #667eea;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .toggle-box {
+        width: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        padding: 40px;
         text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
-    .message.success {
-        background-color: rgba(16, 185, 129, 0.1);
-        color: var(--success);
-        border: 1px solid rgba(16, 185, 129, 0.2);
-        display: block;
+    .toggle-box button {
+        background: transparent;
+        border: 2px solid #fff;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        margin-top: 20px;
     }
 
-    .message.error {
-        background-color: rgba(239, 68, 68, 0.1);
-        color: var(--error);
-        border: 1px solid rgba(239, 68, 68, 0.2);
-        display: block;
+    .register {
+        display: none;
     }
 
-    @media (max-width: 768px) {
+    .error {
+        color: red;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    @media(max-width: 768px) {
         .container {
             flex-direction: column;
-            max-width: 450px;
         }
-        
-        .toggle-container {
-            order: -1;
-            padding: 30px 20px;
+        .form-box, .toggle-box {
+            width: 100%;
         }
-        
-        .form-container {
-            padding: 30px 25px;
-        }
-        
-        .form-container.register {
-            transform: translateY(0);
-        }
-        
-        .toggle-container::before, .toggle-container::after {
-            display: none;
-        }
-    }
-
-    .slide-left {
-        animation: slideLeft 0.5s forwards;
-    }
-    
-    .slide-right {
-        animation: slideRight 0.5s forwards;
-    }
-    
-    @keyframes slideLeft {
-        from { transform: translateX(100%); }
-        to { transform: translateX(0); }
-    }
-    
-    @keyframes slideRight {
-        from { transform: translateX(0); }
-        to { transform: translateX(100%); }
-    }
-    
-    .form-switch {
-        text-align: center;
-        margin-top: 20px;
-        font-size: 14px;
-        color: var(--gray);
-    }
-    
-    .form-switch a {
-        color: var(--primary);
-        text-decoration: none;
-        font-weight: 600;
-        margin-left: 5px;
-    }
-    
-    .form-switch a:hover {
-        text-decoration: underline;
     }
 </style>
 </head>
 <body>
-<div class="container" id="mainContainer">
-    <!-- Login Form -->
-    <div class="form-container login" id="loginForm">
-        <div class="form-header">
-            <h2>Welcome Back</h2>
-            <p>Sign in to your account to continue</p>
-        </div>
-        
-        <div class="message" id="loginMessage"></div>
-        
-        <form id="loginFormElement">
-            <div class="form-group">
-                <label for="loginEmail">Email Address</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-envelope"></i>
-                    <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="loginPassword">Password</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-lock"></i>
-                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
-                    <button type="button" class="password-toggle" id="toggleLoginPassword">
-                        <i class="fas fa-eye"></i>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="form-footer">
-                <div class="remember-me">
-                    <input type="checkbox" id="rememberMe">
-                    <label for="rememberMe">Remember me</label>
-                </div>
-                <a href="#" class="forgot-password">Forgot password?</a>
-            </div>
-            
-            <button type="submit" class="btn btn-primary">Sign In</button>
-        </form>
-        
-        <div class="divider">
-            <span>Or continue with</span>
-        </div>
-        
-        <button class="btn btn-google">
-            <i class="fab fa-google"></i>
-            Sign in with Google
-        </button>
-        
-        <div class="form-switch">
-            Don't have an account? <a href="#" id="goToRegister">Create Account</a>
-        </div>
+
+<div class="container">
+
+    <!-- Login -->
+    <div class="form-box login">
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <div class="error" id="loginError"></div>
     </div>
-    
-    <!-- Register Form -->
-    <div class="form-container register" id="registerForm">
-        <div class="form-header">
-            <h2>Create Account</h2>
-            <p>Sign up to get started with our platform</p>
-        </div>
-        
-        <div class="message" id="registerMessage"></div>
-        
-        <form id="registerFormElement">
-            <div class="form-group">
-                <label for="regName">Full Name</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-user"></i>
-                    <input type="text" id="regName" class="form-control" placeholder="John Doe" required>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="regEmail">Email Address</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-envelope"></i>
-                    <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" required>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="regPassword">Password</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-lock"></i>
-                    <input type="password" id="regPassword" class="form-control" placeholder="Create a strong password" required>
-                    <button type="button" class="password-toggle" id="toggleRegPassword">
-                        <i class="fas fa-eye"></i>
-                    </button>
-                </div>
-                <small style="color: var(--gray); font-size: 12px; display: block; margin-top: 5px;">
-                    Must be at least 8 characters with letters and numbers
-                </small>
-            </div>
-            
-            <button type="submit" class="btn btn-primary">Create Account</button>
-        </form>
-        
-        <div class="divider">
-            <span>Or sign up with</span>
-        </div>
-        
-        <button class="btn btn-google">
-            <i class="fab fa-google"></i>
-            Sign up with Google
-        </button>
-        
-        <div class="form-switch">
-            Already have an account? <a href="#" id="goToLogin">Sign In</a>
-        </div>
+
+    <!-- Register -->
+    <div class="form-box register">
+        <h2>Register</h2>
+        <input type="text" id="regName" placeholder="Full Name">
+        <input type="email" id="regEmail" placeholder="Email">
+        <input type="password" id="regPassword" placeholder="Password">
+        <button onclick="register()">Register</button>
+        <div class="error" id="registerError"></div>
     </div>
-    
-    <!-- Toggle Panel -->
-    <div class="toggle-container">
-        <div class="toggle-content" id="toggleContent">
-            <h2 id="toggleTitle">Hello, Friend!</h2>
-            <p id="toggleText">Enter your personal details and start your journey with us</p>
-            <button class="toggle-btn" id="toggleBtn">Sign Up</button>
-        </div>
+
+    <!-- Toggle -->
+    <div class="toggle-box">
+        <h2 id="toggleTitle">Hello, Friend!</h2>
+        <p id="toggleText">Don't have an account?</p>
+        <button onclick="toggleForm()">Register</button>
     </div>
+
 </div>
 
 <script>
-    // DOM Elements
-    const loginForm = document.getElementById('loginForm');
-    const registerForm = document.getElementById('registerForm');
-    const toggleBtn = document.getElementById('toggleBtn');
-    const goToRegister = document.getElementById('goToRegister');
-    const goToLogin = document.getElementById('goToLogin');
-    const toggleTitle = document.getElementById('toggleTitle');
-    const toggleText = document.getElementById('toggleText');
-    const loginMessage = document.getElementById('loginMessage');
-    const registerMessage = document.getElementById('registerMessage');
-    const toggleLoginPassword = document.getElementById('toggleLoginPassword');
-    const toggleRegPassword = document.getElementById('toggleRegPassword');
-    const loginPassword = document.getElementById('loginPassword');
-    const regPassword = document.getElementById('regPassword');
-    
-    // Form state
-    let isLoginActive = true;
-    
-    // Toggle between login and register forms
-    function toggleForm() {
-        if (isLoginActive) {
-            // Switch to register
-            loginForm.classList.remove('slide-left');
-            loginForm.classList.add('slide-right');
-            setTimeout(() => {
-                loginForm.style.display = 'none';
-                registerForm.style.display = 'flex';
-                registerForm.classList.remove('slide-right');
-                registerForm.classList.add('slide-left');
-            }, 250);
-            
-            toggleTitle.textContent = 'Welcome Back!';
-            toggleText.textContent = 'To keep connected with us please login with your personal info';
-            toggleBtn.textContent = 'Sign In';
-            isLoginActive = false;
-        } else {
-            // Switch to login
-            registerForm.classList.remove('slide-left');
-            registerForm.classList.add('slide-right');
-            setTimeout(() => {
-                registerForm.style.display = 'none';
-                loginForm.style.display = 'flex';
-                loginForm.classList.remove('slide-right');
-                loginForm.classList.add('slide-left');
-            }, 250);
-            
-            toggleTitle.textContent = 'Hello, Friend!';
-            toggleText.textContent = 'Enter your personal details and start your journey with us';
-            toggleBtn.textContent = 'Sign Up';
-            isLoginActive = true;
-        }
-    }
-    
-    // Toggle password visibility
-    function togglePasswordVisibility(field, toggleBtn) {
-        const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
-        field.setAttribute('type', type);
-        toggleBtn.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
-    }
-    
-    // Show message
-    function showMessage(element, message, type) {
-        element.textContent = message;
-        element.className = `message ${type}`;
-        
-        // Auto hide after 5 seconds
-        setTimeout(() => {
-            element.style.display = 'none';
-        }, 5000);
-    }
-    
-    // Validate email
-    function isValidEmail(email) {
-        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-        return re.test(String(email).toLowerCase());
-    }
-    
-    // Validate password
-    function isValidPassword(password) {
-        return password.length >= 8 && /\d/.test(password) && /[a-zA-Z]/.test(password);
-    }
-    
-    // Handle login
-    function handleLogin(e) {
-        e.preventDefault();
-        
-        const email = document.getElementById('loginEmail').value;
-        const password = document.getElementById('loginPassword').value;
-        
-        // Reset message
-        loginMessage.style.display = 'none';
-        
-        // Validation
-        if (!email || !password) {
-            showMessage(loginMessage, 'Please fill in all fields', 'error');
-            return;
-        }
-        
-        if (!isValidEmail(email)) {
-            showMessage(loginMessage, 'Please enter a valid email address', 'error');
-            return;
-        }
-        
-        // Simulate login process
-        showMessage(loginMessage, 'Logging in...', 'success');
-        
-        // In a real app, you would make an API call here
-        setTimeout(() => {
-            showMessage(loginMessage, 'Login successful! Redirecting...', 'success');
-            // Reset form
-            document.getElementById('loginFormElement').reset();
-        }, 1500);
-    }
-    
-    // Handle registration
-    function handleRegister(e) {
-        e.preventDefault();
-        
-        const name = document.getElementById('regName').value;
-        const email = document.getElementById('regEmail').value;
-        const password = document.getElementById('regPassword').value;
-        
-        // Reset message
-        registerMessage.style.display = 'none';
-        
-        // Validation
-        if (!name || !email || !password) {
-            showMessage(registerMessage, 'Please fill in all fields', 'error');
-            return;
-        }
-        
-        if (!isValidEmail(email)) {
-            showMessage(registerMessage, 'Please enter a valid email address', 'error');
-            return;
-        }
-        
-        if (!isValidPassword(password)) {
-            showMessage(registerMessage, 'Password must be at least 8 characters with letters and numbers', 'error');
-            return;
-        }
-        
-        // Simulate registration process
-        showMessage(registerMessage, 'Creating your account...', 'success');
-        
-        // In a real app, you would make an API call here
-        setTimeout(() => {
-            showMessage(registerMessage, 'Registration successful! Please check your email to verify your account.', 'success');
-            // Reset form
-            document.getElementById('registerFormElement').reset();
-            
-            // Optionally switch to login form after successful registration
-            setTimeout(() => {
-                if (!isLoginActive) toggleForm();
-            }, 3000);
-        }, 2000);
-    }
-    
-    // Event Listeners
-    toggleBtn.addEventListener('click', toggleForm);
-    goToRegister.addEventListener('click', (e) => {
-        e.preventDefault();
-        toggleForm();
-    });
-    goToLogin.addEventListener('click', (e) => {
-        e.preventDefault();
-        toggleForm();
-    });
-    
-    // Password toggle events
-    toggleLoginPassword.addEventListener('click', () => {
-        togglePasswordVisibility(loginPassword, toggleLoginPassword);
-    });
-    
-    toggleRegPassword.addEventListener('click', () => {
-        togglePasswordVisibility(regPassword, toggleRegPassword);
-    });
-    
-    // Form submit events
-    document.getElementById('loginFormElement').addEventListener('submit', handleLogin);
-    document.getElementById('registerFormElement').addEventListener('submit', handleRegister);
-    
-    // Forgot password link
-    document.querySelector('.forgot-password').addEventListener('click', (e) => {
-        e.preventDefault();
-        const email = prompt('Please enter your email to reset password:');
-        if (email && isValidEmail(email)) {
-            alert(`Password reset link sent to ${email} (demo)`);
-        } else if (email) {
-            alert('Please enter a valid email address');
-        }
-    });
-    
-    // Add some initial animation
-    document.addEventListener('DOMContentLoaded', () => {
-        document.body.style.opacity = 0;
-        document.body.style.transition = 'opacity 0.5s ease';
-        
-        setTimeout(() => {
-            document.body.style.opacity = 1;
-        }, 100);
-        
-        // Initialize with login form visible
-        loginForm.style.display = 'flex';
-        registerForm.style.display = 'none';
-    });
+/* 🔥 Firebase Config */
+const firebaseConfig = {
+  apiKey: "AIzaSyDcFEGLsnEEdat951vG-1hE3HUIQgETvMo",
+  authDomain: "gdg1-9734d.firebaseapp.com",
+  projectId: "gdg1-9734d",
+  storageBucket: "gdg1-9734d.firebasestorage.app",
+  messagingSenderId: "769105903787",
+  appId: "1:769105903787:web:2fc94ab89d96090a7337ee",
+  measurementId: "G-PMPG5QD6VQ"
+};
+
+/* Initialize Firebase */
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+/* Toggle Logic */
+let isLogin = true;
+function toggleForm() {
+    document.querySelector('.login').style.display = isLogin ? 'none' : 'block';
+    document.querySelector('.register').style.display = isLogin ? 'block' : 'none';
+    document.getElementById('toggleTitle').innerText = isLogin ? 'Welcome Back!' : 'Hello, Friend!';
+    document.getElementById('toggleText').innerText = isLogin ? 'Already have an account?' : "Don't have an account?";
+    document.querySelector('.toggle-box button').innerText = isLogin ? 'Login' : 'Register';
+    isLogin = !isLogin;
+}
+
+/* Register */
+function register() {
+    const email = regEmail.value;
+    const password = regPassword.value;
+    const errorBox = document.getElementById('registerError');
+
+    errorBox.innerText = "";
+
+    auth.createUserWithEmailAndPassword(email, password)
+        .then(() => {
+            alert("Registration Successful 🎉");
+            toggleForm();
+        })
+        .catch(error => {
+            errorBox.innerText = error.message;
+        });
+}
+
+/* Login */
+function login() {
+    const email = loginEmail.value;
+    const password = loginPassword.value;
+    const errorBox = document.getElementById('loginError');
+
+    errorBox.innerText = "";
+
+    auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+            alert("Login Successful ✅");
+            // window.location.href = "dashboard.html";
+        })
+        .catch(error => {
+            errorBox.innerText = error.message;
+        });
+}
 </script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login & Register (Firebase)</title>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        width: 800px;
+        max-width: 100%;
+        background: #fff;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        display: flex;
+    }
+
+    .form-box {
+        width: 50%;
+        padding: 40px;
+    }
+
+    .form-box h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .form-box input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+
+    .form-box button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #667eea;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .toggle-box {
+        width: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        padding: 40px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .toggle-box button {
+        background: transparent;
+        border: 2px solid #fff;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+
+    .register {
+        display: none;
+    }
+
+    .error {
+        color: red;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    @media(max-width: 768px) {
+        .container {
+            flex-direction: column;
+        }
+        .form-box, .toggle-box {
+            width: 100%;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Login -->
+    <div class="form-box login">
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <div class="error" id="loginError"></div>
+    </div>
+
+    <!-- Register -->
+    <div class="form-box register">
+        <h2>Register</h2>
+        <input type="text" id="regName" placeholder="Full Name">
+        <input type="email" id="regEmail" placeholder="Email">
+        <input type="password" id="regPassword" placeholder="Password">
+        <button onclick="register()">Register</button>
+        <div class="error" id="registerError"></div>
+    </div>
+
+    <!-- Toggle -->
+    <div class="toggle-box">
+        <h2 id="toggleTitle">Hello, Friend!</h2>
+        <p id="toggleText">Don't have an account?</p>
+        <button onclick="toggleForm()">Register</button>
+    </div>
+
+</div>
+
+<script>
+/* 🔥 Firebase Config */
+const firebaseConfig = {
+  apiKey: "AIzaSyDcFEGLsnEEdat951vG-1hE3HUIQgETvMo",
+  authDomain: "gdg1-9734d.firebaseapp.com",
+  projectId: "gdg1-9734d",
+  storageBucket: "gdg1-9734d.firebasestorage.app",
+  messagingSenderId: "769105903787",
+  appId: "1:769105903787:web:2fc94ab89d96090a7337ee",
+  measurementId: "G-PMPG5QD6VQ"
+};
+
+/* Initialize Firebase */
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+/* Toggle Logic */
+let isLogin = true;
+function toggleForm() {
+    document.querySelector('.login').style.display = isLogin ? 'none' : 'block';
+    document.querySelector('.register').style.display = isLogin ? 'block' : 'none';
+    document.getElementById('toggleTitle').innerText = isLogin ? 'Welcome Back!' : 'Hello, Friend!';
+    document.getElementById('toggleText').innerText = isLogin ? 'Already have an account?' : "Don't have an account?";
+    document.querySelector('.toggle-box button').innerText = isLogin ? 'Login' : 'Register';
+    isLogin = !isLogin;
+}
+
+/* Register */
+function register() {
+    const email = regEmail.value;
+    const password = regPassword.value;
+    const errorBox = document.getElementById('registerError');
+
+    errorBox.innerText = "";
+
+    auth.createUserWithEmailAndPassword(email, password)
+        .then(() => {
+            alert("Registration Successful 🎉");
+            toggleForm();
+        })
+        .catch(error => {
+            errorBox.innerText = error.message;
+        });
+}
+
+/* Login */
+function login() {
+    const email = loginEmail.value;
+    const password = loginPassword.value;
+    const errorBox = document.getElementById('loginError');
+
+    errorBox.innerText = "";
+
+    auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+            alert("Login Successful ✅");
+            // window.location.href = "dashboard.html";
+        })
+        .catch(error => {
+            errorBox.innerText = error.message;
+        });
+}
+</script>
+
 </body>
 </html>
